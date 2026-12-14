@@ -333,7 +333,7 @@ int main(int argc, char **argv) {
     int last_pct = -1;
 
     if (argc < 3) {
-        printf("KLUTECH-DiskPack MS-DOS 6.00 Entpacker (Autor: Otacon86, Open Source)\n");
+        printf("KLUTECH-DiskPack MS-DOS 6.00 Entpacker (Autor: Otacon86, Open Source) v0.2701\n");
         printf("Nutzung: KDPACK.EXE <Startdatei .000> <Zielordner>\n");
         printf("Beispiel: KDPACK.EXE A:\\PAKET1.000 C:\\PAKET1\n");
         return 1;
