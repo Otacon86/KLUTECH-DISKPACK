@@ -1,18 +1,32 @@
 # Projektregeln: KLUTECH-DiskPack
 
 - **Autor & Lizenz:** Das Projekt gehört **Otacon86** und ist ein **kostenloses Open-Source-Programm** (MIT-Lizenz). Neue Dateien und Dokumentationen sollen diesen Rahmen respektieren.
+
 - **Sprache:** Kommentare, Ausgaben, README und Dokumentation auf Deutsch halten, sofern nichts anderes verlangt wird.
+
 - **Zielsysteme:**
   - Packer/Splitter fuer Windows (**Windows 95, 98, 2000, XP, 7** und neuer bis Windows 11) zum Verpacken eines Ordners und Splitten auf 1,44-MB-Disketten (`NAME.000` bis `NAME.00x`, Standard `1474560` Bytes = `1440 * 1024`).
   - Entpacker/Verifizierer (`KDPACK.EXE`) fuer **MS-DOS 6.00** (16-bit Real Mode, z. B. Open Watcom mit `-3`, ab **i386** mit **mindestens 4 MB RAM**) fuer Systeme ohne CD-ROM-Laufwerk; Code moeglichst portabel halten, damit er auch auf klassischen Windows-Versionen (95–7) gebaut werden kann, ohne Funktionen vorauszusetzen, die erst in spaeteren Windows-Versionen eingefuehrt wurden.
+
 - **16-Bit-DOS-Sicherheit:**
   - Fuer Dateigroessen, Offsets, Bytezaehler, Prozentwerte und CRC32-Pruefsummen `unsigned long` (32-bit) verwenden, um 16-bit-`int`-Ueberlaeufe bei Dateien ueber 64 KB oder ~6 MB zu vermeiden.
   - Streifenweises Lesen/Schreiben in kleinen Puffern (z. B. 4096 Bytes) einsetzen, statt grosse Archive komplett in den DOS-RAM zu laden.
   - 8.3-Dateinamen und sauberes Anlegen von Unterordnern beachten.
+
+- **Kompatibilitätsregeln für DOS 6 / Windows 95+:**
+  - Bei Dateien, die für MS-DOS 6.x gedacht sind, strikt auf die **8.3-Dateinamen-Konvention** achten (max. 8 Zeichen Name, max. 3 Zeichen Endung, keine Leer- oder Sonderzeichen).
+  - `.bat`-Dateien und DOS-Quelltexte müssen zwingend **CRLF (`\r\n`)** als Zeilenende verwenden, damit COMMAND.COM sie unter DOS/Win95 fehlerfrei ausführt.
+  - Bei C-Code auf klassische Standards achten (z. B. ANSI C / C89 / C99), falls 16-Bit- oder ältere 32-Bit-Compiler (wie Open Watcom, DJGPP, Borland C, MinGW) genutzt werden.
+  - Bei `.bat`-Skripten prüfen, ob sie für klassisches MS-DOS (`COMMAND.COM` – kein `set /p`, keine verzögerte Variablenerweiterung) oder Windows NT/modernes Windows (`cmd.exe`) geschrieben sind.
+
 - **Pflicht-Features:**
   - Fortschrittsbalken mit Prozentanzeige (`\r`, nur bei Aenderung aktualisieren, kein Flackern).
   - Pruefsummen-Verifikation (CRC32) nach dem Entpacken mit klarem Ergebnis (OK oder Fehlerhinweis).
   - Unterstuetzung fuer Modus-Auswahl im Header (`0 = RAW`, `1 = Komprimiert`) mit automatischer Erkennung in `KDPACK.EXE`.
+
 - **Build & Git:**
   - Das integrierte Terminal in VS Code ist **PowerShell** (Befehle entsprechend PowerShell-Syntax ausfuehren, z. B. `./build.bat`).
-  - Aenderungen moeglichst mit `build.bat` gegenpruefen, fertige Binaries in `bin\` (`KDPACKWIN.EXE` und `KDPACK.EXE`) ablegen und `build\`, `obj\`, `bin\` sowie grosse Test- oder Split-Dateien (`test_data/`) nicht ins Repo ziehen.
+  - Aenderungen moeglichst mit `build.bat` gegenpruefen, fertige Binaries in `bin\\` (`KDPACKWIN.EXE` und `KDPACK.EXE`) ablegen und `build\\`, `obj\\`, `bin\\` sowie grosse Test- oder Split-Dateien (`test_data/`) nicht ins Repo ziehen.
+
+- **Workflow:**
+  - Nach Code-Änderungen immer die passenden Targets aus dem `Makefile` zum Bauen und Testen nutzen.

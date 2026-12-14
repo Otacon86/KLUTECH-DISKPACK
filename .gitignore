@@ -1,7 +1,54 @@
-obj/
+# Build Outputs (ASM/C)
 *.obj
+*.o
+*.exe
+*.com
+*.bin
+*.sys
+*.dll
+*.lib
+*.a
+*.map
+*.lst
+*.sym
+*.pdb
+*.ilk
 *.err
-*.lnk
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+releases/
+scripts/
+bin/
+obj/
+test_data/
+
+# Temporary & OS/IDE
+*.bak
+*.tmp
+*.swp
+Thumbs.db
+.DS_Store
+
+# VS Code settings (keep essential files)
+.vscode/settings.json
+.vscode/tasks.json
+
+# Disk images and archives
+*.img
+*.ima
+*.iso
+*.vhd
+*.zip
+*.7z
+
+# KLUTECH-DiskPack specific
 *.000
 *.001
 *.002
