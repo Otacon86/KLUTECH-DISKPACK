@@ -423,7 +423,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         return 1;
     }
 
-    hwnd = CreateWindowExA(0, "KDPACKWIN_CLASS", "KLUTECH-DiskPack Packer (Win32)",
+    hwnd = CreateWindowExA(0, "KDPACKWIN_CLASS", "KLUTECH-DiskPack Packer (Win32) v0.2701",
                            WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
                            CW_USEDEFAULT, CW_USEDEFAULT, 526, 470,
                            NULL, NULL, hInstance, NULL);
