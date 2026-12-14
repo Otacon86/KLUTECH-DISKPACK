@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 #define KDP_MAGIC           "KDP1"
-#define KDP_VERSION         2U
+#define KDP_VERSION         2701U
 #define KDP_MODE_RAW        0U
 #define KDP_MODE_COMPRESSED 1U
 

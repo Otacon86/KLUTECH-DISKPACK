@@ -349,7 +349,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    if (memcmp(hdr.magic, KDP_MAGIC, 4) != 0 || hdr.version != (uint16_t)KDP_VERSION) {
+    if (memcmp(hdr.magic, KDP_MAGIC, 4) != 0 || (hdr.version != (uint16_t)KDP_VERSION && hdr.version != 2U)) {
         printf("Fehler: Ungueltiges KDP-Format oder falsche Version.\n");
         cr_close(&cr);
         return 1;
