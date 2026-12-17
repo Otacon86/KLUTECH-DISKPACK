@@ -24,11 +24,9 @@ venv/
 dist/
 build/
 releases/
-scripts/
 bin/
 obj/
 test_data/
-bin/
 
 # Temporary & OS/IDE
 *.bak
