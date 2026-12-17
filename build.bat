@@ -7,6 +7,7 @@ set "BIN_DIR=bin"
 set "OBJ_WIN=obj\win"
 set "OBJ_DOS=obj\dos"
 set "TEST_DIR=test_data"
+set "ERR_TARGET=%OBJ_DOS%"
 
 if not exist "%BIN_DIR%" mkdir "%BIN_DIR%"
 if not exist "%OBJ_WIN%" mkdir "%OBJ_WIN%"
@@ -28,10 +29,13 @@ echo  KLUTECH-DiskPack Build Script
 echo ============================================
 
 if /I "%~1"=="clean" goto :clean
+if /I "%~1"=="dos_large_model" goto :build_dos_large_model
+if /I "%~1"=="dos_large" goto :build_dos_large_model
 if /I "%~1"=="dos" goto :build_dos
 if /I "%~1"=="win" goto :build_win
 
 :build_win
+set "ERR_TARGET=%OBJ_WIN%"
 echo.
 echo [1/2] Baue Windows-Tool (%BIN_DIR%\KDPACKWIN.EXE)...
 
@@ -107,8 +111,9 @@ echo OK: %BIN_DIR%\KDPACKWIN.EXE erstellt.
 if /I "%~1"=="win" goto :done
 
 :build_dos
+set "ERR_TARGET=%OBJ_DOS%"
 echo.
-echo [2/2] Baue MS-DOS 6.00 Tool (%BIN_DIR%\KDPACK.EXE mit Open Watcom, ab i386)...
+echo [2/2] Baue MS-DOS 6.00 Tool (%BIN_DIR%\KDPACK.EXE mit Open Watcom, ab i386, Compact Model)...
 
 where wcl >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
@@ -117,16 +122,41 @@ if %ERRORLEVEL% NEQ 0 (
     goto :fail
 )
 
-wcl -bt=dos -ms -3 -k8192 -wx -DKDP_DECOMPRESS_ONLY -c -Isrc\common -Isrc\unpack_dos src\common\crc32.c -fo="%OBJ_DOS%\crc32.obj"
+wcl -bt=dos -mc -3 -k16384 -wx -DKDP_DECOMPRESS_ONLY -c -Isrc\common -Isrc\unpack_dos src\common\crc32.c -fo="%OBJ_DOS%\crc32.obj"
 if errorlevel 1 goto :fail
-wcl -bt=dos -ms -3 -k8192 -wx -DKDP_DECOMPRESS_ONLY -c -Isrc\common -Isrc\unpack_dos src\common\kdp_comp.c -fo="%OBJ_DOS%\kdp_comp.obj"
+wcl -bt=dos -mc -3 -k16384 -wx -DKDP_DECOMPRESS_ONLY -c -Isrc\common -Isrc\unpack_dos src\common\kdp_comp.c -fo="%OBJ_DOS%\kdp_comp.obj"
 if errorlevel 1 goto :fail
-wcl -bt=dos -ms -3 -k8192 -wx -DKDP_DECOMPRESS_ONLY -c -Isrc\common -Isrc\unpack_dos src\unpack_dos\kdp_unpack.c -fo="%OBJ_DOS%\kdp_unpack.obj"
+wcl -bt=dos -mc -3 -k16384 -wx -DKDP_DECOMPRESS_ONLY -c -Isrc\common -Isrc\unpack_dos src\unpack_dos\kdp_unpack.c -fo="%OBJ_DOS%\kdp_unpack.obj"
 if errorlevel 1 goto :fail
-wcl -bt=dos -ms -3 -k8192 -wx "%OBJ_DOS%\crc32.obj" "%OBJ_DOS%\kdp_comp.obj" "%OBJ_DOS%\kdp_unpack.obj" -fe="%BIN_DIR%\KDPACK.EXE"
+wcl -bt=dos -mc -3 -k16384 -wx "%OBJ_DOS%\crc32.obj" "%OBJ_DOS%\kdp_comp.obj" "%OBJ_DOS%\kdp_unpack.obj" -fe="%BIN_DIR%\KDPACK.EXE"
 if errorlevel 1 goto :fail
 call :collect_err "%OBJ_DOS%"
-echo OK: %BIN_DIR%\KDPACK.EXE erstellt.
+echo OK: %BIN_DIR%\KDPACK.EXE erstellt. (Compact Model -mc)
+goto :done
+
+:build_dos_large_model
+set "ERR_TARGET=%OBJ_DOS%"
+echo.
+echo [2/2] Baue MS-DOS 6.00 Tool mit Compact Model (-mc) (%BIN_DIR%\KDPACK.EXE)...
+echo Hinweis: Large Model (-ml) wird nicht mehr unterstuetzt. Compact Model ist robuster.
+
+where wcl >nul 2>&1
+if %ERRORLEVEL% NEQ 0 (
+    echo FEHLER: Open Watcom wcl.exe nicht gefunden.
+    echo Bitte WATCOM-Pfad pruefen oder Open Watcom Umgebung setzen.
+    goto :fail
+)
+
+wcl -bt=dos -mc -3 -k16384 -wx -DKDP_DECOMPRESS_ONLY -c -Isrc\common -Isrc\unpack_dos src\common\crc32.c -fo="%OBJ_DOS%\crc32.obj"
+if errorlevel 1 goto :fail
+wcl -bt=dos -mc -3 -k16384 -wx -DKDP_DECOMPRESS_ONLY -c -Isrc\common -Isrc\unpack_dos src\common\kdp_comp.c -fo="%OBJ_DOS%\kdp_comp.obj"
+if errorlevel 1 goto :fail
+wcl -bt=dos -mc -3 -k16384 -wx -DKDP_DECOMPRESS_ONLY -c -Isrc\common -Isrc\unpack_dos src\unpack_dos\kdp_unpack.c -fo="%OBJ_DOS%\kdp_unpack.obj"
+if errorlevel 1 goto :fail
+wcl -bt=dos -mc -3 -k16384 -wx "%OBJ_DOS%\crc32.obj" "%OBJ_DOS%\kdp_comp.obj" "%OBJ_DOS%\kdp_unpack.obj" -fe="%BIN_DIR%\KDPACK.EXE"
+if errorlevel 1 goto :fail
+call :collect_err "%OBJ_DOS%"
+echo OK: %BIN_DIR%\KDPACK.EXE erstellt. (Compact Model -mc)
 goto :done
 
 :collect_err
@@ -143,7 +173,7 @@ echo OK: Artefakte entfernt.
 goto :end
 
 :fail
-call :collect_err "%OBJ_WIN%"
+call :collect_err "%ERR_TARGET%"
 echo.
 echo FEHLER beim Build-Vorgang!
 exit /b 1

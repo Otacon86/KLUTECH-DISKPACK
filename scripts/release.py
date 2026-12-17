@@ -43,13 +43,13 @@ def detect_version(explicit_version: str | None, repo_root: Path) -> str:
     except OSError:
         pass
 
-    # Default version if no git tags available
     return "v0.2701"
 
 
-def collect_release_files(repo_root: Path) -> list[tuple[Path, str]]:
+def collect_release_files(repo_root: Path) -> tuple[list[tuple[Path, str]], int]:
     items: list[tuple[Path, str]] = []
     bin_dir = repo_root / "bin"
+    bin_count = 0
 
     if bin_dir.is_dir():
         for root_str, _, filenames in os.walk(bin_dir):
@@ -59,12 +59,13 @@ def collect_release_files(repo_root: Path) -> list[tuple[Path, str]]:
                 if full.is_file():
                     arc_name = full.relative_to(bin_dir).as_posix()
                     items.append((full, arc_name))
+                    bin_count += 1
 
     readme_path = repo_root / "README.md"
     if readme_path.is_file():
         items.append((readme_path, "README.md"))
 
-    return items
+    return items, bin_count
 
 
 def make_zipinfo(arc_name: str, stamp: dt.datetime) -> zipfile.ZipInfo:
@@ -78,7 +79,9 @@ def make_zipinfo(arc_name: str, stamp: dt.datetime) -> zipfile.ZipInfo:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Erstellt ein Release-ZIP (Inhalt aus bin/ ohne Ordner + README.md).")
+    parser = argparse.ArgumentParser(
+        description="Erstellt ein Release-ZIP (Inhalt aus bin/ ohne Ordner + README.md)."
+    )
     parser.add_argument("--version", "-v", help="Versionskennung, z. B. v0.2612.14")
     parser.add_argument("--output-dir", "-o", default="releases", help="Zielordner (Standard: releases)")
     args = parser.parse_args()
@@ -91,10 +94,13 @@ def main() -> int:
     zip_name = f"KLUTECH-DiskPack-{version}.zip"
     zip_full = releases_dir / zip_name
 
-    files = collect_release_files(repo_root)
+    files, bin_count = collect_release_files(repo_root)
     if not files:
         print("FEHLER: Weder Dateien in bin/ noch README.md gefunden.")
         return 1
+
+    if bin_count == 0:
+        print("WARNUNG: Keine Dateien in bin/ gefunden – ZIP enthaelt nur README.md.")
 
     if zip_full.exists():
         zip_full.unlink()
@@ -105,11 +111,14 @@ def main() -> int:
             with full_path.open("rb") as src_fp:
                 zf.writestr(info, src_fp.read())
 
-    ts = ZIP_ENTRY_DT.timestamp()
+    ts = ZIP_ENTRY_DT.replace(tzinfo=dt.timezone.utc).timestamp()
     os.utime(zip_full, (ts, ts))
 
     size_bytes = zip_full.stat().st_size
-    print(f"OK: Release erstellt -> {zip_full} ({size_bytes} Bytes, {len(files)} Datei(en), Datum: 28.05.1986 01:31:00)")
+    print(
+        f"OK: Release erstellt -> {zip_full} ({size_bytes} Bytes, "
+        f"{len(files)} Datei(en), Datum: 28.05.1986 01:31:00)"
+    )
     return 0
 
 

@@ -1,20 +1,46 @@
-node_modules/
+# KLUTECH-DiskPack – ignorierte Dateien und Verzeichnisse
+# Gilt fuer .clinerignore und .clineignore (identischer Inhalt)
+
+# Build-Verzeichnisse
+obj/
+bin/
 build/
-test_data/
 temp/
-*.[0-9][0-9][0-9]
+test_data/
+
+# Python-Umgebungen und Cache
+.venv/
+__pycache__/
+
+# Ausfuehrbare Dateien und kompillierte Outputs
+*.exe
+*.com
 *.obj
 *.o
-*.exe
+*.bin
+*.dll
+*.lib
+
+# Linker-/Compiler-Ausgabe
 *.map
+*.lst
 *.err
 *.sym
 *.lk1
-*.lib
+
+# Disk-Images und Emulator-Dateien
+*.img
+*.ima
+*.iso
+*.vhd
+
+# Archive und temporaere Dateien
+*.7z
 *.log
+*.tmp
 *.bak
 *.swp
 *.swo
-.git/
-.DS_Store
-Thumbs.db
+
+# Disketten-Nummerierung (.000, .001, ...)
+*.[0-9][0-9][0-9]

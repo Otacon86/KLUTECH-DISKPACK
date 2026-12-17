@@ -17,9 +17,7 @@
 
 #define KDP_FLAG_DIR        0x0001U
 
-#if defined(_MSC_VER) || defined(__WATCOMC__) || defined(__GNUC__)
 #pragma pack(push, 1)
-#endif
 
 typedef struct {
     char     magic[4];
@@ -44,9 +42,7 @@ typedef struct {
     uint16_t comp_len;    /* Gespeicherte Blockgroesse (comp_len == raw_len => unkomprimiert) */
 } kdp_comp_block_t;
 
-#if defined(_MSC_VER) || defined(__WATCOMC__) || defined(__GNUC__)
 #pragma pack(pop)
-#endif
 
 #endif
 
